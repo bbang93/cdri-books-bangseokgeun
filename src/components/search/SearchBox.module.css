@@ -1,0 +1,76 @@
+.root {
+  position: relative;
+  flex: 0 1 480px;
+  height: 50px;
+}
+
+/* 검색 기록이 열려도 아래 목록이 밀리지 않게 위에 띄운다 */
+.panel {
+  position: absolute;
+  z-index: 2;
+  width: 100%;
+  border-radius: 25px;
+  background: var(--color-light-gray);
+}
+
+.panel:focus-within {
+  outline: 1px solid var(--color-primary);
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  height: 50px;
+  padding: 0 24px 0 13px;
+}
+
+.submit {
+  display: flex;
+  margin-right: 13px;
+  border-radius: 50%;
+  color: var(--text-primary);
+}
+
+.input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: 0;
+  background: none;
+  font: var(--caption);
+}
+
+.input::placeholder {
+  color: var(--text-subtitle);
+}
+
+.history {
+  padding: 8px 26px 16px 50px;
+}
+
+.historyItem {
+  display: flex;
+  align-items: center;
+  height: 40px;
+}
+
+.historyKeyword {
+  flex: 1;
+  overflow: hidden;
+  height: 100%;
+  color: var(--text-subtitle);
+  font: var(--caption);
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.historyKeyword:hover {
+  color: var(--text-primary);
+}
+
+.historyItem svg {
+  display: block;
+  color: var(--color-black);
+}

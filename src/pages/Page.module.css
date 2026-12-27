@@ -1,0 +1,20 @@
+.title {
+  color: #1a1a1a;
+  font: var(--title2);
+}
+
+.searchForm {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-top: 27px;
+}
+
+.count {
+  margin: 26px 0 35px;
+}
+
+/* 찜 화면처럼 검색창 없이 제목 바로 아래에 올 때 */
+.title + .count {
+  margin-top: 16px;
+}

@@ -1,0 +1,63 @@
+.root {
+  position: relative;
+}
+
+.trigger {
+  width: 72px;
+}
+
+.popup {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + 14px);
+  left: 50%;
+  display: grid;
+  gap: 16px;
+  width: 360px;
+  height: 160px;
+  padding: 36px 24px;
+  border-radius: 8px;
+  background: var(--color-white);
+  box-shadow: 0 4px 14px 6px rgb(151 151 151 / 15%);
+  transform: translateX(-50%);
+}
+
+.close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  color: var(--text-subtitle);
+}
+
+.close svg {
+  display: block;
+}
+
+.fields {
+  display: grid;
+  grid-template-columns: 100px 1fr;
+  gap: 4px;
+}
+
+.input {
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px;
+  border: 0;
+  border-bottom: 1px solid var(--color-primary);
+  outline: 0;
+  font: var(--body2);
+}
+
+.input::placeholder {
+  color: var(--text-subtitle);
+}
+
+@media (max-width: 1000px) {
+  .popup {
+    right: 0;
+    left: auto;
+    width: min(360px, calc(100vw - 40px));
+    transform: none;
+  }
+}

@@ -1,0 +1,28 @@
+/* 하트 크기는 놓이는 자리(표지)에서 --heart-size 로 정한다 */
+.button {
+  position: relative;
+  display: block;
+  width: var(--heart-size);
+  height: var(--heart-size);
+}
+
+/* 하트는 작아도 누르는 자리는 넓게 */
+.button::after {
+  position: absolute;
+  inset: -8px;
+  content: '';
+}
+
+.icon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: rgb(0 0 0 / 15%);
+  stroke: var(--color-white);
+  stroke-width: 2;
+}
+
+.button[aria-pressed='true'] .icon {
+  fill: var(--color-red);
+  stroke: none;
+}

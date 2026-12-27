@@ -1,0 +1,9 @@
+.root {
+  display: flex;
+  gap: 16px;
+  font: var(--caption);
+}
+
+.count {
+  color: var(--color-primary);
+}
