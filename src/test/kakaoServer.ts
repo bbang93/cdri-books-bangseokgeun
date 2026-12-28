@@ -5,9 +5,11 @@ type KakaoBook = Record<string, unknown>;
 export const kakaoBook = (title: string, overrides: KakaoBook = {}): KakaoBook => ({
   title,
   authors: ['무라카미 하루키'],
+  publisher: '민음사',
   contents: `${title} 소개`,
   url: `https://search.daum.net/search?w=bookpage&q=${title}`,
-  isbn: `ISBN10-${title} ISBN13-${title}`,
+  // 실제 ISBN처럼 두 값 사이에만 공백이 있다.
+  isbn: `ISBN10 ${title.replaceAll(' ', '')}`,
   thumbnail: '',
   price: 16000,
   sale_price: 13500,
