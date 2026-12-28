@@ -4,6 +4,9 @@
 }
 
 .searchForm {
+  /* 검색 기록과 팝업이 목록 위에, 고정한 상단 메뉴 아래에 놓이게 한다 */
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 16px;
@@ -17,4 +20,42 @@
 /* 찜 화면처럼 검색창 없이 제목 바로 아래에 올 때 */
 .title + .count {
   margin-top: 16px;
+}
+
+.result {
+  outline: 0;
+}
+
+.limit {
+  padding-top: 32px;
+  color: var(--text-secondary);
+  text-align: center;
+  word-break: keep-all;
+}
+
+/* 목록을 내려도 바로 다시 검색할 수 있게 검색창을 상단 메뉴 아래에 고정한다 */
+@media (max-width: 1000px) {
+  .searchForm {
+    height: var(--search-height);
+    margin: 16px -20px 0;
+    padding: 0 20px;
+    background: var(--color-white);
+  }
+
+  .count {
+    margin: 16px 0 24px;
+  }
+}
+
+@media (max-width: 1000px) and (min-height: 500px) {
+  .searchForm {
+    position: sticky;
+    top: var(--header-height);
+  }
+}
+
+@media (max-width: 360px) {
+  .searchForm {
+    gap: 8px;
+  }
 }

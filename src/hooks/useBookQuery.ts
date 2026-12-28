@@ -1,9 +1,12 @@
 import { useSearchParams } from 'react-router';
-import type { BookQuery, SearchTarget } from '../api/searchBooks';
+import { type BookQuery, SEARCH_TARGETS, type SearchTarget } from '../api/searchBooks';
 
-const TARGETS: readonly string[] = ['title', 'person', 'publisher'] satisfies SearchTarget[];
 const isTarget = (value: string | null): value is SearchTarget =>
-  value !== null && TARGETS.includes(value);
+  SEARCH_TARGETS.some((target) => target === value);
+
+/** 검색 조건을 주소의 ?q=…&target=… 로 바꾼다. */
+export const toSearchParams = ({ keyword, target }: BookQuery) =>
+  new URLSearchParams(target ? { q: keyword, target } : { q: keyword });
 
 /**
  * 검색 조건은 주소(?q=검색어&target=항목)에만 둔다.
@@ -18,8 +21,11 @@ export function useBookQuery() {
     ? { keyword, target: isTarget(target) ? target : undefined }
     : null;
 
-  const search = ({ keyword, target }: BookQuery) =>
-    setParams(target ? { q: keyword, target } : { q: keyword });
+  const search = (next: BookQuery) =>
+    setParams(toSearchParams(next), {
+      // 같은 조건을 다시 검색하면 방문 기록을 쌓지 않아, 뒤로 가기가 제자리에서 헛돌지 않는다.
+      replace: next.keyword === query?.keyword && next.target === query.target,
+    });
 
   return { query, search };
 }

@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef } from 'react';
 import { Button } from './Button';
 import styles from './LoadMore.module.css';
 
-type LoadMoreProps = {
+export type LoadMoreProps = {
   onLoadMore: () => void;
   isLoading?: boolean;
   isError?: boolean;
@@ -31,8 +31,15 @@ export function LoadMore({ onLoadMore, isLoading = false, isError = false }: Loa
 
   return (
     <div ref={ref} className={styles.root}>
-      {isError && <p role="alert">다음 목록을 불러오지 못했습니다.</p>}
-      <Button variant="gray" disabled={isLoading} onClick={onLoadMore}>
+      {isError && !isLoading && <p role="alert">다음 목록을 불러오지 못했습니다.</p>}
+      {/* disabled를 쓰면 누른 버튼이 포커스를 잃어 aria-disabled로 알린다. */}
+      <Button
+        variant="gray"
+        aria-disabled={isLoading}
+        onClick={() => {
+          if (!isLoading) onLoadMore();
+        }}
+      >
         {isLoading ? '불러오는 중…' : isError ? '다시 시도' : '더 보기'}
       </Button>
     </div>

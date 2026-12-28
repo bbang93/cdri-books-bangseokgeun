@@ -1,16 +1,23 @@
 import { type FormEvent, useRef, useState } from 'react';
-import type { BookQuery, SearchTarget } from '../../api/searchBooks';
+import { useLocation } from 'react-router';
+import {
+  type BookQuery,
+  MAX_KEYWORD_LENGTH,
+  SEARCH_TARGETS,
+  type SearchTarget,
+} from '../../api/searchBooks';
 import { useDismiss } from '../../hooks/useDismiss';
 import { Button } from '../common/Button';
 import { CloseIcon } from '../common/icons';
 import { Select } from '../common/Select';
 import styles from './DetailSearch.module.css';
 
-const TARGET_OPTIONS = [
-  { value: 'title', label: '제목' },
-  { value: 'person', label: '저자명' },
-  { value: 'publisher', label: '출판사' },
-] as const;
+const TARGET_LABELS: Record<SearchTarget, string> = {
+  title: '제목',
+  person: '저자명',
+  publisher: '출판사',
+};
+const TARGET_OPTIONS = SEARCH_TARGETS.map((value) => ({ value, label: TARGET_LABELS[value] }));
 
 type DetailQuery = Required<BookQuery>;
 
@@ -22,6 +29,7 @@ type DetailSearchProps = {
 
 export function DetailSearch({ initialQuery, onSearch }: DetailSearchProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const { key: navigationKey } = useLocation();
   const rootRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
@@ -53,7 +61,13 @@ export function DetailSearch({ initialQuery, onSearch }: DetailSearchProps) {
         상세검색
       </Button>
       {isOpen && (
-        <DetailSearchPopup initialQuery={initialQuery} onSearch={onSearch} onClose={close} />
+        <DetailSearchPopup
+          // 팝업을 연 채 뒤로 가면 바뀐 주소의 조건으로 다시 시작한다.
+          key={navigationKey}
+          initialQuery={initialQuery}
+          onSearch={onSearch}
+          onClose={close}
+        />
       )}
     </div>
   );
@@ -76,26 +90,34 @@ function DetailSearchPopup({
   };
 
   return (
-    <form role="dialog" aria-label="상세 검색" className={styles.popup} onSubmit={handleSubmit}>
-      <button type="button" aria-label="닫기" className={styles.close} onClick={onClose}>
+    <div role="dialog" aria-label="상세 검색" className={styles.popup}>
+      <button
+        type="button"
+        aria-label="닫기"
+        className={`touchArea ${styles.close}`}
+        onClick={onClose}
+      >
         <CloseIcon width={20} height={20} />
       </button>
-      <div className={styles.fields}>
-        <Select label="검색 조건" value={target} options={TARGET_OPTIONS} onChange={setTarget} />
-        <input
-          autoFocus
-          value={keyword}
-          onChange={(event) => setKeyword(event.target.value)}
-          placeholder="검색어 입력"
-          aria-label="상세 검색어"
-          enterKeyHint="search"
-          autoComplete="off"
-          className={styles.input}
-        />
-      </div>
-      <Button type="submit" size="small">
-        검색하기
-      </Button>
-    </form>
+      <form className={styles.form} onSubmit={handleSubmit}>
+        <div className={styles.fields}>
+          <Select label="검색 조건" value={target} options={TARGET_OPTIONS} onChange={setTarget} />
+          <input
+            autoFocus
+            value={keyword}
+            onChange={(event) => setKeyword(event.target.value)}
+            maxLength={MAX_KEYWORD_LENGTH}
+            placeholder="검색어 입력"
+            aria-label="상세 검색어"
+            enterKeyHint="search"
+            autoComplete="off"
+            className={styles.input}
+          />
+        </div>
+        <Button type="submit" size="small">
+          검색하기
+        </Button>
+      </form>
+    </div>
   );
 }

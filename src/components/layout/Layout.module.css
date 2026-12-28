@@ -3,7 +3,8 @@
   display: flex;
   align-items: center;
   height: 80px;
-  padding: 0 160px;
+  /* 시안은 160px. 1280px보다 좁으면 로고가 본문보다 안쪽으로 들어가지 않게 본문 왼쪽 선에 맞춘다 */
+  padding: 0 min(160px, (100% - 960px) / 2);
 }
 
 .logo {
@@ -23,11 +24,18 @@
 .nav a {
   padding-bottom: 4px;
   border-bottom: 1px solid transparent;
+  transition: border-color 150ms;
 }
 
-.nav a:hover,
 .nav a[aria-current='page'] {
   border-color: var(--color-primary);
+}
+
+/* 손가락으로 누른 뒤에는 hover가 남아 메뉴 두 개에 모두 밑줄이 생긴다 */
+@media (hover: hover) {
+  .nav a:hover {
+    border-color: var(--color-primary);
+  }
 }
 
 .main {
@@ -43,7 +51,7 @@
     justify-content: space-between;
     gap: 8px 24px;
     height: auto;
-    padding: 16px 20px;
+    padding: 16px max(20px, (100% - 920px) / 2);
   }
 
   .nav {
@@ -58,5 +66,40 @@
 
   .main {
     padding: 32px 20px 80px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .header {
+    flex-wrap: nowrap;
+    gap: 8px;
+    height: var(--header-height);
+    padding: 0 max(20px, (100% - 920px) / 2);
+  }
+
+  .logo {
+    font-size: clamp(14px, 4.4vw, 18px);
+    white-space: nowrap;
+  }
+}
+
+/*
+ * 좁은 화면과 태블릿에서는 메뉴를 위에 고정한다. PC는 시안대로 함께 스크롤된다.
+ * 기기를 돌릴 때 고정이 풀리면 Chromium에서 화면이 맨 위로 튀므로, 가로로 눕혀도 유지한다.
+ */
+@media (max-width: 1000px), (pointer: coarse) {
+  .header {
+    position: sticky;
+    z-index: 2;
+    top: 0;
+    background: var(--color-white);
+  }
+}
+
+@media (max-width: 480px) {
+  .nav {
+    gap: 16px;
+    font: var(--body2);
+    white-space: nowrap;
   }
 }

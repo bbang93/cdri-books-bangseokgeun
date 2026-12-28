@@ -1,4 +1,5 @@
 import { type FormEvent, useRef, useState } from 'react';
+import { MAX_KEYWORD_LENGTH } from '../../api/searchBooks';
 import {
   addSearchHistory,
   removeSearchHistory,
@@ -22,7 +23,6 @@ export function SearchBox({ initialKeyword, onSearch }: SearchBoxProps) {
     const trimmed = value.trim();
     if (!trimmed) return;
     addSearchHistory(trimmed);
-    inputRef.current?.blur();
     onSearch(trimmed);
   };
 
@@ -47,12 +47,15 @@ export function SearchBox({ initialKeyword, onSearch }: SearchBoxProps) {
         if (!currentTarget.contains(relatedTarget)) setIsHistoryOpen(false);
       }}
       onKeyDown={(event) => {
-        if (event.key === 'Escape') setIsHistoryOpen(false);
+        if (event.key !== 'Escape' || !isHistoryOpen) return;
+        // 기록 항목에서 닫으면 그 항목이 사라지므로 포커스를 입력창으로 돌린다.
+        inputRef.current?.focus();
+        setIsHistoryOpen(false);
       }}
     >
       <div className={styles.panel}>
         <div className={styles.field}>
-          <button type="submit" aria-label="검색" className={styles.submit}>
+          <button type="submit" aria-label="검색" className={`touchArea ${styles.submit}`}>
             <SearchIcon />
           </button>
           <input
@@ -64,6 +67,7 @@ export function SearchBox({ initialKeyword, onSearch }: SearchBoxProps) {
             }}
             onFocus={() => setIsHistoryOpen(true)}
             onClick={() => setIsHistoryOpen(true)}
+            maxLength={MAX_KEYWORD_LENGTH}
             placeholder="검색어를 입력하세요"
             aria-label="검색어"
             enterKeyHint="search"
@@ -90,6 +94,7 @@ export function SearchBox({ initialKeyword, onSearch }: SearchBoxProps) {
                 <button
                   type="button"
                   aria-label={`${item} 검색 기록 삭제`}
+                  className="touchArea"
                   onClick={() => handleRemove(item)}
                 >
                   <CloseIcon />

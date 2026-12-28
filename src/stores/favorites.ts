@@ -6,6 +6,7 @@ const isBook = (value: unknown): value is Book => {
   return (
     typeof book?.id === 'string' &&
     typeof book.title === 'string' &&
+    typeof book.publisher === 'string' &&
     typeof book.contents === 'string' &&
     typeof book.url === 'string' &&
     typeof book.thumbnail === 'string' &&
@@ -23,10 +24,12 @@ export const useFavorites = () => favorites.useSelector((books) => books);
 export const useIsFavorite = (id: string) =>
   favorites.useSelector((books) => books.some((book) => book.id === id));
 
-/** 최근에 찜한 책이 앞에 온다. */
-export const toggleFavorite = (target: Book) =>
-  favorites.update((books) =>
-    books.some((book) => book.id === target.id)
-      ? books.filter((book) => book.id !== target.id)
-      : [target, ...books],
-  );
+/**
+ * 최근에 찜한 책이 앞에 온다.
+ * 뒤집기가 아니라 원하는 상태를 받아, 다른 탭에서 먼저 찜한 책을 눌러도 도로 풀리지 않는다.
+ */
+export const setFavorite = (target: Book, isFavorite: boolean) =>
+  favorites.update((books) => {
+    if (books.some((book) => book.id === target.id) === isFavorite) return books;
+    return isFavorite ? [target, ...books] : books.filter((book) => book.id !== target.id);
+  });

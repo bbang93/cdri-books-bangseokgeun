@@ -7,12 +7,12 @@
 }
 
 .popup {
+  /* 그림자가 사라지는 고대비 모드에서만 경계선으로 보인다 */
+  outline: 1px solid transparent;
   position: absolute;
   z-index: 3;
   top: calc(100% + 14px);
   left: 50%;
-  display: grid;
-  gap: 16px;
   width: 360px;
   height: 160px;
   padding: 36px 24px;
@@ -20,6 +20,20 @@
   background: var(--color-white);
   box-shadow: 0 4px 14px 6px rgb(151 151 151 / 15%);
   transform: translateX(-50%);
+  transform-origin: top;
+  transition:
+    opacity 180ms var(--ease-out),
+    scale 180ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    scale: 0.96;
+  }
+}
+
+.form {
+  display: grid;
+  gap: 16px;
 }
 
 .close {
@@ -34,6 +48,9 @@
 }
 
 .fields {
+  /* 넓힌 닫기 버튼의 누르는 자리가 입력창을 덮지 않게 한다 */
+  position: relative;
+  z-index: 1;
   display: grid;
   grid-template-columns: 100px 1fr;
   gap: 4px;
@@ -58,6 +75,14 @@
     right: 0;
     left: auto;
     width: min(360px, calc(100vw - 40px));
+    height: auto;
     transform: none;
+    transform-origin: top right;
+  }
+
+  /* 16px보다 작으면 iPhone Safari가 입력할 때 화면을 확대한다 */
+  .input {
+    height: 44px;
+    font-size: 16px;
   }
 }

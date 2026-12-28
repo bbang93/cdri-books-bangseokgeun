@@ -1,6 +1,7 @@
 import type { Book } from '../domain/book';
 
-export type SearchTarget = 'title' | 'person' | 'publisher';
+export const SEARCH_TARGETS = ['title', 'person', 'publisher'] as const;
+export type SearchTarget = (typeof SEARCH_TARGETS)[number];
 
 /** target 이 없으면 전체 검색, 있으면 상세 검색 */
 export type BookQuery = { keyword: string; target?: SearchTarget };
@@ -8,12 +9,17 @@ export type BookQuery = { keyword: string; target?: SearchTarget };
 export type BookPage = { books: Book[]; totalCount: number; isEnd: boolean };
 
 export const PAGE_SIZE = 10;
+/** 이보다 훨씬 긴 검색어는 주소가 너무 길어 요청이 거절된다 */
+export const MAX_KEYWORD_LENGTH = 100;
 /** 카카오 책 검색이 허용하는 마지막 페이지 번호 */
 export const MAX_PAGE = 50;
+
+const TIMEOUT_MS = 10_000;
 
 type KakaoBook = {
   title: string;
   authors: string[];
+  publisher: string;
   contents: string;
   url: string;
   isbn: string;
@@ -52,7 +58,11 @@ export async function searchBooks({
   });
   if (target) params.set('target', target);
 
-  const response = await fetch(`/api/books?${params}`, { signal });
+  // 응답이 오지 않으면 로딩 화면이 끝나지 않으므로 시간을 정해 두고 실패로 알린다.
+  const timeout = AbortSignal.timeout(TIMEOUT_MS);
+  const response = await fetch(`/api/books?${params}`, {
+    signal: signal ? AbortSignal.any([signal, timeout]) : timeout,
+  });
   if (!response.ok) throw new ApiError(response.status);
 
   const { meta, documents }: KakaoBookResponse = await response.json();
@@ -68,7 +78,8 @@ function toBook(book: KakaoBook): Book {
     // "ISBN10 ISBN13" 처럼 함께 올 수 있어 마지막 값(ISBN13)을 쓴다. 없으면 상세 주소로 구분한다.
     id: book.isbn.trim().split(' ').at(-1) || book.url,
     title: decodeEntities(book.title),
-    authors: book.authors,
+    authors: book.authors.map(decodeEntities),
+    publisher: decodeEntities(book.publisher),
     contents: toIntro(book.contents),
     url: book.url,
     thumbnail: book.thumbnail,

@@ -1,16 +1,8 @@
 /* 하트 크기는 놓이는 자리(표지)에서 --heart-size 로 정한다 */
 .button {
-  position: relative;
   display: block;
   width: var(--heart-size);
   height: var(--heart-size);
-}
-
-/* 하트는 작아도 누르는 자리는 넓게 */
-.button::after {
-  position: absolute;
-  inset: -8px;
-  content: '';
 }
 
 .icon {
@@ -20,6 +12,15 @@
   fill: rgb(0 0 0 / 15%);
   stroke: var(--color-white);
   stroke-width: 2;
+  /* 손을 떼면 살짝 튀며 돌아온다 */
+  transition:
+    fill 150ms,
+    scale 260ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.button:active .icon {
+  scale: 0.8;
+  transition-duration: 150ms, 120ms;
 }
 
 .button[aria-pressed='true'] .icon {

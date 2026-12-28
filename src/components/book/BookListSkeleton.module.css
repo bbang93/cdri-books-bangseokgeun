@@ -1,3 +1,14 @@
+/* 결과가 금방 오면 깜빡이지 않게 0.2초 뒤에 나타난다 */
+.root {
+  animation: appear 150ms 200ms backwards;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+
 .row {
   display: flex;
   align-items: center;
@@ -8,8 +19,16 @@
 }
 
 .cover,
-.title {
+.title,
+.buttons {
   background: var(--color-light-gray);
+  animation: pulse 1.2s ease-in-out infinite alternate;
+}
+
+@keyframes pulse {
+  to {
+    opacity: 0.5;
+  }
 }
 
 .cover {
@@ -22,9 +41,39 @@
   height: 18px;
 }
 
-@media (max-width: 860px) {
+.buttons {
+  width: 238px;
+  height: 48px;
+  margin: 0 16px 0 auto;
+  border-radius: 8px;
+}
+
+@media (max-width: 1000px) {
   .row {
-    gap: 16px;
+    gap: 24px;
     padding-left: 0;
+  }
+
+  .buttons {
+    width: 216px;
+    margin-right: 0;
+  }
+}
+
+@media (max-width: 700px) {
+  .row {
+    flex-wrap: wrap;
+    align-content: flex-start;
+    gap: 16px;
+    height: 165px;
+    padding-top: 16px;
+  }
+
+  .title {
+    width: 50%;
+  }
+
+  .buttons {
+    width: 100%;
   }
 }

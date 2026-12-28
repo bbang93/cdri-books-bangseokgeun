@@ -1,0 +1,187 @@
+.root {
+  --cover-height: 232px;
+
+  /* 하트가 위에 고정된 검색창과 팝업을 덮지 않게 쌓임 순서를 이 안에 가둔다 */
+  isolation: isolate;
+  margin-top: 104px;
+}
+
+.header {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  white-space: nowrap;
+}
+
+.title {
+  font: var(--title3);
+}
+
+.more {
+  color: var(--text-secondary);
+  font: var(--body2);
+}
+
+@media (hover: hover) {
+  .more:hover {
+    color: var(--text-primary);
+  }
+}
+
+.books {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 40px;
+  margin-top: 24px;
+}
+
+.book {
+  position: relative;
+  display: grid;
+  grid-template-rows: var(--cover-height) auto 1fr;
+  /* 책이 도착하면 왼쪽부터 한 권씩 올라온다 */
+  transition:
+    opacity 300ms var(--ease-out),
+    translate 300ms var(--ease-out);
+
+  @starting-style {
+    opacity: 0;
+    translate: 0 8px;
+  }
+}
+
+.book:nth-child(2) {
+  transition-delay: 40ms;
+}
+
+.book:nth-child(3) {
+  transition-delay: 80ms;
+}
+
+.book:nth-child(4) {
+  transition-delay: 120ms;
+}
+
+.book:nth-child(5) {
+  transition-delay: 160ms;
+}
+
+/* 판형이 달라도 책장에 꽂은 것처럼 아랫변을 맞춘다 */
+.cover {
+  position: relative;
+  /* 하트만 직접 누르고, 표지의 나머지는 아래에 깔린 링크가 받는다 */
+  z-index: 1;
+  pointer-events: none;
+  align-self: end;
+  justify-self: start;
+  /* 표지를 받기 전이나 받지 못했을 때도 하트가 제자리에 있게 한다 */
+  min-width: 80px;
+  min-height: 120px;
+  border-radius: 2px 4px 4px 2px;
+  background: var(--color-light-gray);
+  box-shadow:
+    0 1px 2px rgb(53 60 73 / 12%),
+    0 6px 16px rgb(53 60 73 / 14%);
+  transition: translate 200ms var(--ease-out);
+}
+
+/* 책등이 접히는 자리 */
+.cover::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 8px;
+  border-radius: 2px 0 0 2px;
+  background: linear-gradient(to right, rgb(0 0 0 / 10%), rgb(255 255 255 / 25%) 50%, transparent);
+  content: '';
+}
+
+@media (hover: hover) {
+  .book:hover .cover {
+    translate: 0 -4px;
+  }
+}
+
+.cover img {
+  display: block;
+  max-width: 100%;
+  max-height: var(--cover-height);
+  border-radius: inherit;
+}
+
+.favorite {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  --heart-size: 24px;
+  pointer-events: auto;
+}
+
+.link {
+  display: -webkit-box;
+  overflow: hidden;
+  margin-top: 12px;
+  font: var(--body2-bold);
+  /* 두 줄이 되면 한 글자만 떨어지지 않게 고르게 나눈다 */
+  text-wrap: balance;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+/* 표지를 눌러도 책 페이지가 열린다 */
+.link::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+}
+
+.publisher {
+  color: var(--text-secondary);
+}
+
+@media (max-width: 1000px) {
+  .root {
+    --cover-height: 180px;
+
+    margin-top: 64px;
+  }
+
+  .books {
+    gap: 24px;
+  }
+}
+
+/* 폰에서는 옆으로 넘겨 본다 */
+@media (max-width: 700px) {
+  .books {
+    display: flex;
+    gap: 16px;
+    overflow-x: auto;
+    margin: 12px -20px 0;
+    padding: 4px 20px 24px;
+  }
+
+  .book {
+    flex: 0 0 124px;
+  }
+}
+
+/* 작가 이름이 길어도 제목이 한 줄에 들어가게 한다 */
+@media (max-width: 480px) {
+  .title {
+    font-size: clamp(14px, 4.4vw, 18px);
+  }
+
+  .moreTarget {
+    display: none;
+  }
+}
+
+/* 손가락으로 넘기는 화면에서만 스크롤바를 숨긴다. 마우스로는 스크롤바가 있어야 넘길 수 있다. */
+@media (hover: none) {
+  .books {
+    scrollbar-width: none;
+  }
+}

@@ -24,6 +24,13 @@
   --small: 500 10px/16px var(--font);
 
   --font: 'Noto Sans KR Variable', 'Apple SD Gothic Neo', sans-serif;
+
+  /* 처음에 빠르고 끝에서 부드럽게 멈춘다 */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* 좁은 화면에서 위에 고정하는 상단 메뉴와 검색창의 높이 */
+  --header-height: 56px;
+  --search-height: 66px;
 }
 
 *,
@@ -42,6 +49,11 @@ dl,
 dd {
   margin: 0;
   padding: 0;
+}
+
+html {
+  /* 결과가 늘어 스크롤바가 생겨도 화면이 옆으로 밀리지 않게 한다 */
+  scrollbar-gutter: stable;
 }
 
 body {
@@ -85,4 +97,51 @@ button {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* 보이는 크기는 시안대로 두고, 손가락으로 누르는 자리만 44px까지 넓힌다 */
+:where(.touchArea) {
+  position: relative;
+}
+
+.touchArea::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  content: '';
+  transform: translate(-50%, -50%);
+}
+
+/* 위에 고정한 메뉴와 검색창이 키보드로 옮겨 간 버튼과 그 테두리(8px 안)를 가리지 않게 한다 */
+@media (max-width: 1000px) {
+  html {
+    scroll-padding-top: calc(var(--header-height) + 8px);
+  }
+}
+
+@media (min-width: 1001px) and (pointer: coarse) {
+  html {
+    scroll-padding-top: 88px;
+  }
+}
+
+@media (max-width: 1000px) and (min-height: 500px) {
+  /* 검색창 높이까지 html에 더하면, 고정된 검색창에 글자를 칠 때마다 목록이 밀린다 */
+  main section :where(li, a, button) {
+    scroll-margin-top: var(--search-height);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
 }

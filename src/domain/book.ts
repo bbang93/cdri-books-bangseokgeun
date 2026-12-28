@@ -2,6 +2,7 @@ export type Book = {
   id: string;
   title: string;
   authors: string[];
+  publisher: string;
   contents: string;
   /** 다음 책 상세 페이지 */
   url: string;
